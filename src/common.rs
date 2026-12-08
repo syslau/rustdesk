@@ -2516,6 +2516,30 @@ pub fn rustdesk_interval(i: Interval) -> ThrottledInterval {
 }
 
 pub fn load_custom_client() {
+    // Laußmann customer build: fixed options, no external custom.txt.
+    load_laussmann_options();
+}
+
+fn load_laussmann_options() {
+    *config::APP_NAME.write().unwrap() = "Laussmann-Fernwartung".to_owned();
+    let mut hard = config::HARD_SETTINGS.write().unwrap();
+    for (k, v) in [("conn-type", "incoming"), ("disable-installation", "Y"),
+        ("disable-settings", "Y"), ("disable-account", "Y"), ("disable-ab", "Y")] {
+        hard.insert(k.to_owned(), v.to_owned());
+    }
+    drop(hard);
+    let mut opts = config::OVERWRITE_SETTINGS.write().unwrap();
+    for (k, v) in [("custom-rendezvous-server", "rustdesk2026.synology.me"),
+        ("relay-server", "rustdesk2026.synology.me"), ("key", "TO31uQmTTuvoXOORD8KM8RQltpgu1sKbNVWmnNpMCio="),
+        ("verification-method", "use-temporary-password"), ("approve-mode", "password")] {
+        opts.insert(k.to_owned(), v.to_owned());
+    }
+    drop(opts);
+    config::OVERWRITE_LOCAL_SETTINGS.write().unwrap().insert("lang".to_owned(), "de".to_owned());
+}
+
+#[allow(dead_code)]
+fn load_original_custom_client() {
     #[cfg(debug_assertions)]
     if let Ok(data) = std::fs::read_to_string("./custom.txt") {
         read_custom_client(data.trim());
