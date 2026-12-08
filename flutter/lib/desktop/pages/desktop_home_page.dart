@@ -80,15 +80,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
     final isOutgoingOnly = bind.isOutgoingOnly();
     final children = <Widget>[
       if (!isOutgoingOnly) buildPresetPasswordWarning(),
-      if (bind.isCustomClient())
-        Align(
-          alignment: Alignment.center,
-          child: loadPowered(context),
-        ),
-      Align(
-        alignment: Alignment.center,
-        child: loadLogo(),
-      ),
+      if (!isIncomingOnly) Align(alignment: Alignment.center, child: loadLogo()),
       buildTip(context),
       if (!isOutgoingOnly) buildIDBoard(context),
       if (!isOutgoingOnly) buildPasswordBoard(context),
@@ -122,14 +114,16 @@ class _DesktopHomePageState extends State<DesktopHomePage>
               });
             }
           },
-        ).marginOnly(bottom: 6, right: 6)
+        ).marginOnly(bottom: 6, right: 6),
+        const Text("© Systemtechnik Laußmann e.K.", style: TextStyle(fontSize: 11)),
+        const Text("Powered by RustDesk", style: TextStyle(fontSize: 11)),
       ]);
     }
     final textColor = Theme.of(context).textTheme.titleLarge?.color;
     return ChangeNotifierProvider.value(
       value: gFFI.serverModel,
       child: Container(
-        width: isIncomingOnly ? 280.0 : 200.0,
+        width: isIncomingOnly ? 360.0 : 200.0,
         color: Theme.of(context).colorScheme.background,
         child: Stack(
           children: [
@@ -220,7 +214,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                                   ?.color
                                   ?.withOpacity(0.5)),
                         ).marginOnly(top: 5),
-                        buildPopupMenu(context)
+                        if (!bind.isDisableSettings()) buildPopupMenu(context)
                       ],
                     ),
                   ),
@@ -239,7 +233,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                           contentPadding: EdgeInsets.only(top: 10, bottom: 10),
                         ),
                         style: TextStyle(
-                          fontSize: 22,
+                          fontSize: 28,
                         ),
                       ).workaroundFreezeLinuxMint(),
                     ),
@@ -336,7 +330,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                               contentPadding:
                                   EdgeInsets.only(top: 14, bottom: 10),
                             ),
-                            style: TextStyle(fontSize: 15),
+                            style: TextStyle(fontSize: 25),
                           ).workaroundFreezeLinuxMint(),
                         ),
                       ),
@@ -388,6 +382,18 @@ class _DesktopHomePageState extends State<DesktopHomePage>
 
   buildTip(BuildContext context) {
     final isOutgoingOnly = bind.isOutgoingOnly();
+    if (bind.isIncomingOnly()) {
+      return Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(children: const [
+          Text("Systemtechnik Laußmann e.K.", textAlign: TextAlign.center, style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+          SizedBox(height: 8),
+          Text("Fernwartung & IT-Support", textAlign: TextAlign.center),
+          SizedBox(height: 16),
+          Text("Bitte teilen Sie unserem Support-Mitarbeiter Ihre ID und Ihr Einmalpasswort mit.", textAlign: TextAlign.center),
+        ]),
+      );
+    }
     return Padding(
       padding:
           const EdgeInsets.only(left: 20.0, right: 16, top: 16.0, bottom: 5),
@@ -573,8 +579,6 @@ class _DesktopHomePageState extends State<DesktopHomePage>
       }
     }
     if (bind.isIncomingOnly()) {
-      final quitButtonText =
-          bind.mainGetBuildinOption(key: kOptionQuitButtonText).trim();
       return Align(
         alignment: Alignment.centerRight,
         child: OutlinedButton(
@@ -585,7 +589,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
               exit(0);
             }
           },
-          child: Text(quitButtonText.isEmpty ? translate('Quit') : quitButtonText),
+          child: const Text("Fernwartung beenden"),
         ),
       ).marginAll(14);
     }
