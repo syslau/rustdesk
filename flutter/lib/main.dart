@@ -167,7 +167,9 @@ void runMainApp(bool startService) async {
       rustDeskWinManager.registerActiveWindow(kWindowMainId);
     }
     windowManager.setOpacity(1);
-    windowManager.setTitle(getWindowName());
+    await windowManager.setTitle(isWindows && bind.isIncomingOnly()
+        ? "Systemtechnik Laußmann – Fernwartung"
+        : getWindowName());
     // Do not use `windowManager.setResizable()` here.
     setResizable(!bind.isIncomingOnly());
   });
@@ -405,7 +407,8 @@ WindowOptions getHiddenTitleBarWindowOptions(
     bool? alwaysOnTop}) {
   var defaultTitleBarStyle = TitleBarStyle.hidden;
   // we do not hide titlebar on win7 because of the frame overflow.
-  if (kUseCompatibleUiMode) {
+  if (kUseCompatibleUiMode ||
+      (isWindows && isMainWindow && bind.isIncomingOnly())) {
     defaultTitleBarStyle = TitleBarStyle.normal;
   }
   return WindowOptions(
