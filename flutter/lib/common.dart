@@ -3874,12 +3874,13 @@ Widget loadIcon(double size) {
           ));
 }
 
-var imcomingOnlyHomeSize = Size(360, 460);
+var imcomingOnlyHomeSize = Size(440, 520);
 Size getIncomingOnlyHomeSize() {
   final magicWidth = isWindows ? 11.0 : 2.0;
   final magicHeight = 10.0;
-  return imcomingOnlyHomeSize +
-      Offset(magicWidth, kDesktopRemoteTabBarHeight + magicHeight);
+  return Size(
+      imcomingOnlyHomeSize.width + magicWidth,
+      imcomingOnlyHomeSize.height + kDesktopRemoteTabBarHeight + magicHeight + (isWindows ? 32.0 : 0.0));
 }
 
 Size getIncomingOnlySettingsSize() {
