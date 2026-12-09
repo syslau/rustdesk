@@ -426,7 +426,18 @@ class App extends StatefulWidget {
   State<App> createState() => _AppState();
 }
 
-class _AppState extends State<App> with WidgetsBindingObserver {
+class _AppState extends State<App> with WidgetsBindingObserver, WindowListener {
+  bool get _isSupportWindow =>
+      isWindows && desktopType == DesktopType.main && bind.isIncomingOnly();
+
+  @override
+  void onWindowClose() {
+    if (_isSupportWindow) {
+      // Match the portable support client's "Fernwartung beenden" action.
+      exit(0);
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -450,12 +461,14 @@ class _AppState extends State<App> with WidgetsBindingObserver {
         bind.mainChangeTheme(dark: to.toShortString());
       }
     };
+    if (_isSupportWindow) windowManager.addListener(this);
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) => _updateOrientation());
   }
 
   @override
   void dispose() {
+    if (_isSupportWindow) windowManager.removeListener(this);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
