@@ -91,6 +91,12 @@ class _DesktopTabPageState extends State<DesktopTabPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (isWindows && bind.isIncomingOnly()) {
+      return Scaffold(
+        backgroundColor: Theme.of(context).colorScheme.background,
+        body: const DesktopHomePage(key: ValueKey(kTabLabelHomePage)),
+      );
+    }
     final tabWidget = Container(
         child: Scaffold(
             backgroundColor: Theme.of(context).colorScheme.background,
