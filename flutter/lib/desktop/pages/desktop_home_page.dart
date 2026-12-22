@@ -49,6 +49,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
   var watchIsCanRecordAudio = false;
   Timer? _updateTimer;
   bool isCardClosed = false;
+  bool _spellingHelpExpanded = false;
 
   final RxBool _editHover = false.obs;
   final RxBool _block = false.obs;
@@ -84,6 +85,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
       buildTip(context),
       if (!isOutgoingOnly) buildIDBoard(context),
       if (!isOutgoingOnly) buildPasswordBoard(context),
+      if (isIncomingOnly) _buildSpellingHelp(context),
       FutureBuilder<Widget>(
         future: Future.value(
             Obx(() => buildHelpCards(stateGlobal.updateUrl.value))),
@@ -374,6 +376,56 @@ class _DesktopHomePageState extends State<DesktopHomePage>
               ),
             ),
           ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSpellingHelp(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          OutlinedButton(
+            onPressed: () {
+              setState(() => _spellingHelpExpanded = !_spellingHelpExpanded);
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (mounted && isInHomePage()) _updateWindowSize();
+              });
+            },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Row(children: [
+                const Icon(Icons.menu_book, size: 18),
+                const SizedBox(width: 8),
+                const Expanded(child: Text('Buchstabierhilfe zum Passwort')),
+                Icon(_spellingHelpExpanded ? Icons.expand_less : Icons.expand_more),
+              ]),
+            ),
+          ),
+          if (_spellingHelpExpanded)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Bitte Groß- und Kleinbuchstaben unterscheiden und Zahlen einzeln vorlesen.'),
+                  SizedBox(height: 8),
+              Padding(padding: EdgeInsets.symmetric(vertical: 3), child: Row(children: [Expanded(child: Text('A – Anton', style: TextStyle(fontSize: 13))), Expanded(child: Text('J – Julius', style: TextStyle(fontSize: 13))), Expanded(child: Text('S – Siegfried', style: TextStyle(fontSize: 13)))])),
+              Padding(padding: EdgeInsets.symmetric(vertical: 3), child: Row(children: [Expanded(child: Text('B – Berta', style: TextStyle(fontSize: 13))), Expanded(child: Text('K – Kaufmann', style: TextStyle(fontSize: 13))), Expanded(child: Text('T – Theodor', style: TextStyle(fontSize: 13)))])),
+              Padding(padding: EdgeInsets.symmetric(vertical: 3), child: Row(children: [Expanded(child: Text('C – Cäsar', style: TextStyle(fontSize: 13))), Expanded(child: Text('L – Ludwig', style: TextStyle(fontSize: 13))), Expanded(child: Text('U – Ulrich', style: TextStyle(fontSize: 13)))])),
+              Padding(padding: EdgeInsets.symmetric(vertical: 3), child: Row(children: [Expanded(child: Text('D – Dora', style: TextStyle(fontSize: 13))), Expanded(child: Text('M – Martha', style: TextStyle(fontSize: 13))), Expanded(child: Text('V – Viktor', style: TextStyle(fontSize: 13)))])),
+              Padding(padding: EdgeInsets.symmetric(vertical: 3), child: Row(children: [Expanded(child: Text('E – Emil', style: TextStyle(fontSize: 13))), Expanded(child: Text('N – Nordpol', style: TextStyle(fontSize: 13))), Expanded(child: Text('W – Wilhelm', style: TextStyle(fontSize: 13)))])),
+              Padding(padding: EdgeInsets.symmetric(vertical: 3), child: Row(children: [Expanded(child: Text('F – Friedrich', style: TextStyle(fontSize: 13))), Expanded(child: Text('O – Otto', style: TextStyle(fontSize: 13))), Expanded(child: Text('X – Xanthippe', style: TextStyle(fontSize: 13)))])),
+              Padding(padding: EdgeInsets.symmetric(vertical: 3), child: Row(children: [Expanded(child: Text('G – Gustav', style: TextStyle(fontSize: 13))), Expanded(child: Text('P – Paula', style: TextStyle(fontSize: 13))), Expanded(child: Text('Y – Ypsilon', style: TextStyle(fontSize: 13)))])),
+              Padding(padding: EdgeInsets.symmetric(vertical: 3), child: Row(children: [Expanded(child: Text('H – Heinrich', style: TextStyle(fontSize: 13))), Expanded(child: Text('Q – Quelle', style: TextStyle(fontSize: 13))), Expanded(child: Text('Z – Zeppelin', style: TextStyle(fontSize: 13)))])),
+              Padding(padding: EdgeInsets.symmetric(vertical: 3), child: Row(children: [Expanded(child: Text('I – Ida', style: TextStyle(fontSize: 13))), Expanded(child: Text('R – Richard', style: TextStyle(fontSize: 13))), Expanded(child: SizedBox())])),
+                  SizedBox(height: 8),
+                  Text('Beispiel: kleines a wie Anton, großes B wie Berta, Zahl 7.', style: TextStyle(fontSize: 12)),
+                ],
+              ),
+            ),
         ],
       ),
     );
