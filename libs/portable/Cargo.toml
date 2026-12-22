@@ -32,8 +32,8 @@ ProductName = "Laußmann Fernwartung"
 CompanyName = "Systemtechnik Laußmann e.K."
 OriginalFilename = "Laussmann-Fernwartung.exe"
 FileDescription = "Fernwartung & IT-Support"
-ProductVersion = "1.0.0"
-FileVersion = "1.0.0.0"
+ProductVersion = "1.0.1"
+FileVersion = "1.0.1.0"
 
 [target.'cfg(target_os="windows")'.build-dependencies]
 winres = "0.1"
