@@ -1,4 +1,4 @@
-name: Laussmann Windows x64 1.0.0
+name: Laussmann Windows x64 1.0.1
 
 on:
   workflow_dispatch:
@@ -132,6 +132,18 @@ jobs:
         with:
           version: ${{ env.LLVM_VERSION }}
 
+      - name: Ensure unzip is available
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v unzip >/dev/null 2>&1; then
+            choco install unzip --yes --no-progress
+            export PATH="/c/ProgramData/chocolatey/bin:$PATH"
+            echo 'C:\ProgramData\chocolatey\bin' >> "$GITHUB_PATH"
+          fi
+          command -v unzip
+          unzip -v
+
       - name: Install flutter
         id: flutter
         # arm64 builds with FLUTTER_WINDOWS_ARM_VERSION (>=3.44); x64 stays on FLUTTER_VERSION.
@@ -143,6 +155,13 @@ jobs:
           channel: "stable"
           flutter-version: ${{ matrix.job.arch == 'aarch64' && env.FLUTTER_WINDOWS_ARM_VERSION || env.FLUTTER_VERSION }}
           architecture: x64
+
+      - name: Verify Flutter SDK installation
+        shell: pwsh
+        run: |
+          Get-Command flutter -ErrorAction Stop
+          flutter --version
+          if ($LASTEXITCODE -ne 0) { throw 'Flutter SDK verification failed' }
 
       - name: Force arm64 Dart SDK + engine
         # The x64 SDK subosito installs bundles an x64 Dart with a matching engine-dart-sdk.stamp,
@@ -422,6 +441,6 @@ jobs:
       - name: Upload portable EXE
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: Laussmann-Windows-x64-1.0.0
+          name: Laussmann-Windows-x64-1.0.1
           path: ./SignOutput/Laussmann-Fernwartung.exe
           if-no-files-found: error
